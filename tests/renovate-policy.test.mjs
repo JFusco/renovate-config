@@ -103,6 +103,8 @@ test('declared consumer samples preserve owned coverage and exclusions', async (
   assert.deepEqual(read('renovate.json'), fixtures['renovate-config']);
   assert.deepEqual(fixtures['accessibility-standards']?.extends,
     ['github>JFusco/renovate-config:maintenance'], 'Accessibility Standards publisher preset');
+  assert.deepEqual(fixtures['module-catalog']?.extends,
+    ['github>JFusco/renovate-config:maintenance'], 'Module Catalog publisher preset');
   assert.deepEqual(fixtures.lattice?.extends,
     ['github>JFusco/renovate-config:standard'], 'Lattice consumer preset');
   for (const [name, config] of Object.entries(fixtures)) {
@@ -110,6 +112,11 @@ test('declared consumer samples preserve owned coverage and exclusions', async (
     assert.equal(resolved.automerge, false, name);
     assert.equal(resolved.vulnerabilityAlerts.enabled, false, name);
     assert.equal(resolved.osvVulnerabilityAlerts, false, name);
+    if (name === 'module-catalog') {
+      assert.deepEqual(resolved.enabledManagers, ['npm', 'github-actions']);
+      assert.equal(resolved.rangeStrategy, 'pin');
+      assert.equal(resolved.commitMessageSuffix, '[skip release]');
+    }
     if (name === 'lattice') {
       assert.deepEqual(resolved.enabledManagers, ['npm', 'github-actions']);
       assert.equal(resolved.commitMessageSuffix, undefined);

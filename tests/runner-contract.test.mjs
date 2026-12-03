@@ -8,7 +8,7 @@ const { forwardedPayload } = require('../scripts/forward-release.cjs');
 const base = JSON.parse(fs.readFileSync(new URL('../runner.json', import.meta.url)));
 const context = target => ({ caller: 'JFusco/renovate-config', ref: 'refs/heads/main', target, privateRepository: false });
 
-test('public coordinator maps exactly eight targets to scoped single-repository profiles', () => {
+test('public coordinator maps exactly nine targets to scoped single-repository profiles', () => {
   assert.deepEqual([...PUBLIC_TARGETS].sort(), [
     'JFusco/renovate-config',
     'JFusco/ui-design-brain',
@@ -18,6 +18,7 @@ test('public coordinator maps exactly eight targets to scoped single-repository 
     'JFusco/the-office',
     'JFusco/accessibility-standards',
     'JFusco/lattice',
+    'JFusco/module-catalog',
   ].sort());
   for (const target of PUBLIC_TARGETS) {
     const result = validateTarget(context(target));
@@ -41,9 +42,10 @@ test('private callers must remain private, select only themselves, and execute o
     for (const invalid of [context(target), { ...privateContext, privateRepository: false },
       { ...privateContext, target: 'JFusco/brain' }, { ...privateContext, ref: 'refs/heads/other' }]) assert.throws(() => validateTarget(invalid));
   }
-  for (const caller of ['JFusco/brain', 'JFusco/lattice', 'attacker/project']) {
+  for (const caller of ['JFusco/brain', 'JFusco/lattice', 'JFusco/module-catalog', 'attacker/project']) {
     assert.throws(() => validateTarget({ ...context('JFusco/brain'), caller }));
     assert.throws(() => validateTarget({ ...context('JFusco/lattice'), caller }));
+    assert.throws(() => validateTarget({ ...context('JFusco/module-catalog'), caller }));
   }
   assert.throws(() => validateTarget(context('JFusco/unlisted')));
 });
