@@ -199,5 +199,17 @@
         "* * * * 1"
       ]
     }
+  },
+  "module-catalog": {
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+      "github>JFusco/renovate-config:maintenance"
+    ],
+    "lockFileMaintenance": {
+      "enabled": true,
+      "schedule": [
+        "* * * * 1"
+      ]
+    }
   }
 }

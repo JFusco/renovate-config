@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: JFusco/renovate-config
-          ref: 4bd98018fd52ea2e259fcf30ac5dfc02365dc3a1
+          ref: 948846b6e1fb51ac91ecdbee46bd23bff1a957d0
           path: pin-courier-config
           persist-credentials: false
       - name: Validate fixed caller and target before credentials
@@ -40,16 +40,21 @@ jobs:
           INPUT_TARGET: ${{ inputs.target }}
           PUBLIC_TARGETS_JSON: ${{ (inputs.target == 'JFusco/accessibility-standards' && vars.PIN_COURIER_ACCESSIBILITY_TARGETS) || vars.PIN_COURIER_PUBLIC_TARGETS || '[]' }}
           LATTICE_TARGETS_JSON: ${{ vars.PIN_COURIER_LATTICE_TARGETS || '[]' }}
+          MODULE_CATALOG_TARGETS_JSON: ${{ vars.PIN_COURIER_MODULE_CATALOG_TARGETS || '[]' }}
           PRIVATE_ENABLED: ${{ vars.PIN_COURIER_ENABLED }}
         run: |
           node <<'JS'
           const fs = require('node:fs');
           const { PUBLIC_TARGETS } = require('./pin-courier-config/scripts/runner-profile.cjs');
           const target = process.env.INPUT_TARGET;
-          const lattice = 'JFusco/lattice';
-          const requested = JSON.parse(target === lattice
-            ? process.env.LATTICE_TARGETS_JSON : process.env.PUBLIC_TARGETS_JSON);
-          const allowed = target === lattice ? [lattice] : PUBLIC_TARGETS.filter(name => name !== lattice);
+          const isolatedTargets = new Map([
+            ['JFusco/lattice', process.env.LATTICE_TARGETS_JSON],
+            ['JFusco/module-catalog', process.env.MODULE_CATALOG_TARGETS_JSON],
+          ]);
+          const isolated = isolatedTargets.has(target);
+          const requested = JSON.parse(isolated
+            ? isolatedTargets.get(target) : process.env.PUBLIC_TARGETS_JSON);
+          const allowed = isolated ? [target] : PUBLIC_TARGETS.filter(name => !isolatedTargets.has(name));
           if (!Array.isArray(requested) || requested.some(name => !allowed.includes(name))) {
             throw new Error('Public admission must contain only fixed public targets.');
           }
@@ -70,7 +75,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: JFusco/renovate-config
-          ref: 4bd98018fd52ea2e259fcf30ac5dfc02365dc3a1
+          ref: 948846b6e1fb51ac91ecdbee46bd23bff1a957d0
           path: pin-courier-config
           persist-credentials: false
       - name: Generate the trusted single-repository profile

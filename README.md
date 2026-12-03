@@ -88,7 +88,7 @@ and an appropriate unmarked commit. Never use `[skip ci]` for maintenance.
 
 The reviewed reusable `renovate-run.yml` accepts exactly one string input,
 `target`, and the two explicitly named App secrets. The central coordinator
-selects only its eight fixed JFusco targets. Each private Verndale caller selects
+selects only its nine fixed JFusco targets. Each private Verndale caller selects
 only itself, must remain private, and is gated by
 `vars.PIN_COURIER_ENABLED == 'true'`, initially unset. Execution must be on main.
 Release dispatch payloads cannot select repositories, refs, commands or flags.
@@ -122,6 +122,20 @@ consumer configuration, and set `PIN_COURIER_LATTICE_TARGETS` to
 for Lattice so older pinned workflows can continue to read the shared list.
 Verify Lattice independently with `gh workflow run renovate.yml -R JFusco/renovate-config -f lattice_only=true`.
 The Lattice-only option takes precedence over the self-canary option during manual runs.
+
+To enroll Module Catalog, install the Pin Courier App for
+`JFusco/module-catalog` and set `PIN_COURIER_MODULE_CATALOG_TARGETS` to
+`["JFusco/module-catalog"]` in `JFusco/renovate-config`. Keep it out of the
+shared admission list. Verify the publisher independently with
+
+```sh
+gh workflow run renovate.yml -R JFusco/renovate-config --ref main -f module_catalog_only=true
+```
+
+The Module Catalog-only option takes precedence over the other manual selectors.
+Leave Dependabot version updates enabled until the target completes its first
+successful Pin Courier scan. The publisher uses the maintenance preset, and
+Dependabot continues to handle security updates.
 Unlisted targets validate but mint no token and perform no scan. The complete
 public matrix remains explicit; invalid caller/target combinations still fail
 before admission is considered. Private admission uses only its caller's
