@@ -103,11 +103,17 @@ test('declared consumer samples preserve owned coverage and exclusions', async (
   assert.deepEqual(read('renovate.json'), fixtures['renovate-config']);
   assert.deepEqual(fixtures['accessibility-standards']?.extends,
     ['github>JFusco/renovate-config:maintenance'], 'Accessibility Standards publisher preset');
+  assert.deepEqual(fixtures.lattice?.extends,
+    ['github>JFusco/renovate-config:standard'], 'Lattice consumer preset');
   for (const [name, config] of Object.entries(fixtures)) {
     const resolved = await resolveCandidate(config);
     assert.equal(resolved.automerge, false, name);
     assert.equal(resolved.vulnerabilityAlerts.enabled, false, name);
     assert.equal(resolved.osvVulnerabilityAlerts, false, name);
+    if (name === 'lattice') {
+      assert.deepEqual(resolved.enabledManagers, ['npm', 'github-actions']);
+      assert.equal(resolved.commitMessageSuffix, undefined);
+    }
     if (name === 'ai-orchestration') {
       assert.equal(resolved.lockFileMaintenance.enabled, false);
       assert.deepEqual(resolved.ignoreDeps, ['@verndale/accessibility-standards', '@verndale/ui-design-brain', '@optimizely/cms-sdk']);

@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: JFusco/renovate-config
-          ref: 328617e2b39bb8f6df89a43ab4610b3fc6dacaa3
+          ref: 4bd98018fd52ea2e259fcf30ac5dfc02365dc3a1
           path: pin-courier-config
           persist-credentials: false
       - name: Validate fixed caller and target before credentials
@@ -39,17 +39,22 @@ jobs:
         env:
           INPUT_TARGET: ${{ inputs.target }}
           PUBLIC_TARGETS_JSON: ${{ (inputs.target == 'JFusco/accessibility-standards' && vars.PIN_COURIER_ACCESSIBILITY_TARGETS) || vars.PIN_COURIER_PUBLIC_TARGETS || '[]' }}
+          LATTICE_TARGETS_JSON: ${{ vars.PIN_COURIER_LATTICE_TARGETS || '[]' }}
           PRIVATE_ENABLED: ${{ vars.PIN_COURIER_ENABLED }}
         run: |
           node <<'JS'
           const fs = require('node:fs');
           const { PUBLIC_TARGETS } = require('./pin-courier-config/scripts/runner-profile.cjs');
-          const requested = JSON.parse(process.env.PUBLIC_TARGETS_JSON);
-          if (!Array.isArray(requested) || requested.some(target => !PUBLIC_TARGETS.includes(target))) {
+          const target = process.env.INPUT_TARGET;
+          const lattice = 'JFusco/lattice';
+          const requested = JSON.parse(target === lattice
+            ? process.env.LATTICE_TARGETS_JSON : process.env.PUBLIC_TARGETS_JSON);
+          const allowed = target === lattice ? [lattice] : PUBLIC_TARGETS.filter(name => name !== lattice);
+          if (!Array.isArray(requested) || requested.some(name => !allowed.includes(name))) {
             throw new Error('Public admission must contain only fixed public targets.');
           }
           const active = process.env.GITHUB_REPOSITORY === 'JFusco/renovate-config'
-            ? requested.includes(process.env.INPUT_TARGET) : process.env.PRIVATE_ENABLED === 'true';
+            ? requested.includes(target) : process.env.PRIVATE_ENABLED === 'true';
           fs.appendFileSync(process.env.GITHUB_OUTPUT, `active=${active}\n`);
           JS
   renovate:
@@ -65,7 +70,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: JFusco/renovate-config
-          ref: 328617e2b39bb8f6df89a43ab4610b3fc6dacaa3
+          ref: 4bd98018fd52ea2e259fcf30ac5dfc02365dc3a1
           path: pin-courier-config
           persist-credentials: false
       - name: Generate the trusted single-repository profile

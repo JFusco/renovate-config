@@ -5,7 +5,7 @@ The [companion-issue rollout plan](COMPANION-ROLLOUT.md) admits only
 targets remain inactive. Manual verification uses `canary_only=true` so it
 does not launch unrelated scans. Expansion requires separate approval.
 
-Shared Renovate presets and a fixed GitHub App runner for nine repositories.
+Shared Renovate presets and a fixed GitHub App runner for ten repositories.
 Renovate proposes routine updates; Dependabot initially produces eligible
 alert-driven security repairs. Joe and repository maintainers operate this system.
 Branch protection remains deferred. Configuration and passing fixture checks are
@@ -21,6 +21,7 @@ not live delivery or vulnerability-closure evidence.
 | JFusco/brain | standard; root package/lock and independent web/brain package/lock | Office |
 | JFusco/design-passport | standard; npm root/workspace lock and companion package; retain catalog sync | Maintainer |
 | JFusco/the-office | standard; application package/lock and Actions, after hosted isolated Quality passes | Maintainer |
+| JFusco/lattice | standard; root and workspace package manifests, shared lockfile and Actions | Maintainer |
 | JFusco/renovate-config | standard with only github-actions; engine upgrades remain deliberate | Maintainer |
 | verndale/migrator | standard plus pip_requirements for requirements-tooling.txt; owned root/UI manifests, locks and Actions | Maintainer |
 | verndale/ai-orchestration | standard for ordinary dependencies and Actions; specialized pair/SDK producers; no lockfile maintenance | Maintainer |
@@ -87,7 +88,7 @@ and an appropriate unmarked commit. Never use `[skip ci]` for maintenance.
 
 The reviewed reusable `renovate-run.yml` accepts exactly one string input,
 `target`, and the two explicitly named App secrets. The central coordinator
-selects only its seven fixed JFusco targets. Each private Verndale caller selects
+selects only its eight fixed JFusco targets. Each private Verndale caller selects
 only itself, must remain private, and is gated by
 `vars.PIN_COURIER_ENABLED == 'true'`, initially unset. Execution must be on main.
 Release dispatch payloads cannot select repositories, refs, commands or flags.
@@ -115,6 +116,12 @@ limited to fixed public targets recognized by the v1.0.0 runner. Begin with
 `["JFusco/renovate-config"]` and then add the next approved canary in order.
 To enroll Accessibility Standards, set `PIN_COURIER_ACCESSIBILITY_TARGETS` to
 `["JFusco/accessibility-standards"]`.
+To enroll Lattice, install the Pin Courier App for `JFusco/lattice`, merge its
+consumer configuration, and set `PIN_COURIER_LATTICE_TARGETS` to
+`["JFusco/lattice"]` in `JFusco/renovate-config`. Use the dedicated variable
+for Lattice so older pinned workflows can continue to read the shared list.
+Verify Lattice independently with `gh workflow run renovate.yml -R JFusco/renovate-config -f lattice_only=true`.
+The Lattice-only option takes precedence over the self-canary option during manual runs.
 Unlisted targets validate but mint no token and perform no scan. The complete
 public matrix remains explicit; invalid caller/target combinations still fail
 before admission is considered. Private admission uses only its caller's

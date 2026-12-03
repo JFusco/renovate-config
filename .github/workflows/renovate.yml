@@ -9,6 +9,11 @@ on:
         required: false
         default: false
         type: boolean
+      lattice_only:
+        description: Run only the Lattice target
+        required: false
+        default: false
+        type: boolean
   repository_dispatch:
     types: [package-released, accessibility-standards-released]
 permissions:
@@ -18,6 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   canary:
+    if: github.event_name != 'workflow_dispatch' || !inputs.lattice_only
     uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@8e98ea380524e58494df73b1b2c80fc62c814b74 # v1.2.0
     with:
       target: JFusco/renovate-config
@@ -25,15 +31,23 @@ jobs:
       RENOVATE_APP_CLIENT_ID: ${{ secrets.RENOVATE_APP_CLIENT_ID }}
       RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
   accessibility:
-    if: github.event_name != 'workflow_dispatch' || !inputs.canary_only
+    if: github.event_name != 'workflow_dispatch' || (!inputs.canary_only && !inputs.lattice_only)
     uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@8e98ea380524e58494df73b1b2c80fc62c814b74 # v1.2.0
     with:
       target: JFusco/accessibility-standards
     secrets:
       RENOVATE_APP_CLIENT_ID: ${{ secrets.RENOVATE_APP_CLIENT_ID }}
       RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+  lattice:
+    if: github.event_name != 'workflow_dispatch' || inputs.lattice_only || !inputs.canary_only
+    uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@f2f8cdbff748d378b5faf2a99ff993b2a2a35c1d # v1.3.0
+    with:
+      target: JFusco/lattice
+    secrets:
+      RENOVATE_APP_CLIENT_ID: ${{ secrets.RENOVATE_APP_CLIENT_ID }}
+      RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
   renovate:
-    if: github.event_name != 'workflow_dispatch' || !inputs.canary_only
+    if: github.event_name != 'workflow_dispatch' || (!inputs.canary_only && !inputs.lattice_only)
     strategy:
       fail-fast: false
       matrix:
