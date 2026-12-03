@@ -70,12 +70,13 @@ test('actual admission program stays paused by default and accepts only fixed pu
   const { env, run } = workflow.jobs.validate.steps.find(step => step.id === 'admission');
   assert.equal(env.PUBLIC_TARGETS_JSON,
     "${{ (inputs.target == 'JFusco/accessibility-standards' && vars.PIN_COURIER_ACCESSIBILITY_TARGETS) || vars.PIN_COURIER_PUBLIC_TARGETS || '[]' }}");
+  assert.equal(env.LATTICE_TARGETS_JSON, "${{ vars.PIN_COURIER_LATTICE_TARGETS || '[]' }}");
   const script = run.match(/^node <<'JS'\n([\s\S]*)\nJS\n?$/)[1];
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'pin-courier-admission-'));
   try {
     fs.symlinkSync(root, path.join(temp, 'pin-courier-config'), 'dir');
     const sharedTargets = '["JFusco/brain"]';
-    for (const [caller, target, targets, flag, expected] of [
+    for (const [caller, target, targets, flag, expected, latticeTargets = '[]'] of [
       ['JFusco/renovate-config', 'JFusco/brain', '[]', '', false],
       ['JFusco/renovate-config', 'JFusco/brain', sharedTargets, '', true],
       ['JFusco/renovate-config', 'JFusco/accessibility-standards', '["JFusco/accessibility-standards"]', '', true],
@@ -84,13 +85,19 @@ test('actual admission program stays paused by default and accepts only fixed pu
       ['JFusco/renovate-config', 'JFusco/accessibility-standards', sharedTargets, '', false],
       ['JFusco/renovate-config', 'JFusco/brain', '["verndale/migrator"]', '', null],
       ['JFusco/renovate-config', 'JFusco/brain', '{}', '', null],
+      ['JFusco/renovate-config', 'JFusco/lattice', sharedTargets, '', false],
+      ['JFusco/renovate-config', 'JFusco/lattice', '["JFusco/lattice"]', '', false],
+      ['JFusco/renovate-config', 'JFusco/lattice', sharedTargets, '', true, '["JFusco/lattice"]'],
+      ['JFusco/renovate-config', 'JFusco/lattice', sharedTargets, '', null, '["JFusco/brain"]'],
+      ['JFusco/renovate-config', 'JFusco/lattice', sharedTargets, '', null, '{}'],
+      ['JFusco/renovate-config', 'JFusco/brain', '["JFusco/lattice"]', '', null],
       ['verndale/migrator', 'verndale/migrator', '[]', '', false],
       ['verndale/migrator', 'verndale/migrator', '[]', 'true', true],
     ]) {
       const output = path.join(temp, 'output'); fs.writeFileSync(output, '');
       const result = spawnSync(process.execPath, ['-e', script], { cwd: temp, encoding: 'utf8', env: {
         PATH: process.env.PATH, GITHUB_REPOSITORY: caller, INPUT_TARGET: target, PUBLIC_TARGETS_JSON: targets,
-        PRIVATE_ENABLED: flag, GITHUB_OUTPUT: output,
+        LATTICE_TARGETS_JSON: latticeTargets, PRIVATE_ENABLED: flag, GITHUB_OUTPUT: output,
       } });
       assert.equal(result.status === 0, expected !== null);
       assert.equal(fs.readFileSync(output, 'utf8'), expected === null ? '' : `active=${expected}\n`);
@@ -98,31 +105,39 @@ test('actual admission program stays paused by default and accepts only fixed pu
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 });
 
-test('self-canary W/C pairing leaves every other caller on its existing release', () => {
+test('Lattice W/C pairing leaves every other caller on its existing release', () => {
   const pairing = JSON.parse(fs.readFileSync(path.join(root, 'workflow-release.json')));
   assert.equal(pairing.configurationCommit, release.configurationCommit);
   assert.equal(pairing.version, release.version);
   assert.match(pairing.workflowCommit, /^[a-f0-9]{40}$/);
   const expectedUses = `JFusco/renovate-config/.github/workflows/renovate-run.yml@${pairing.workflowCommit}`;
+  const canaryUses = 'JFusco/renovate-config/.github/workflows/renovate-run.yml@8e98ea380524e58494df73b1b2c80fc62c814b74';
   const baselineUses = 'JFusco/renovate-config/.github/workflows/renovate-run.yml@c13f985540c9c23527aede87836eb08c285548f1';
   const baselineConfiguration = '9c1895a7fe84e2de36b2a409eaae04071b9dff0b';
   const coordinator = parse(fs.readFileSync(path.join(root, '.github/workflows/renovate.yml'), 'utf8'));
   const { PUBLIC_TARGETS, PRIVATE_TARGETS } = createRequire(import.meta.url)('../scripts/runner-profile.cjs');
-  assert.deepEqual(Object.keys(coordinator.jobs), ['canary', 'accessibility', 'renovate', 'forward-migrator', 'forward-ai-orchestration']);
-  assert.equal(coordinator.jobs.canary.uses, expectedUses);
-  assert.equal(coordinator.jobs.accessibility.uses, expectedUses);
+  assert.deepEqual(Object.keys(coordinator.jobs), ['canary', 'accessibility', 'lattice', 'renovate', 'forward-migrator', 'forward-ai-orchestration']);
+  assert.equal(coordinator.jobs.canary.uses, canaryUses);
+  assert.equal(coordinator.jobs.accessibility.uses, canaryUses);
+  assert.equal(coordinator.jobs.lattice.uses, expectedUses);
+  assert.deepEqual(coordinator.jobs.lattice.with, { target: 'JFusco/lattice' });
+  assert.deepEqual(coordinator.jobs.lattice.secrets, coordinator.jobs.renovate.secrets);
+  assert.equal(coordinator.jobs.canary.if, "github.event_name != 'workflow_dispatch' || !inputs.lattice_only");
+  assert.equal(coordinator.jobs.lattice.if, "github.event_name != 'workflow_dispatch' || inputs.lattice_only || !inputs.canary_only");
   assert.deepEqual(coordinator.jobs.accessibility.with, { target: 'JFusco/accessibility-standards' });
   assert.equal(coordinator.jobs.accessibility.if, coordinator.jobs.renovate.if);
   assert.deepEqual(coordinator.jobs.accessibility.secrets, coordinator.jobs.renovate.secrets);
   assert.deepEqual(coordinator.jobs.canary.with, { target: 'JFusco/renovate-config' });
   assert.deepEqual(coordinator.jobs.canary.secrets, coordinator.jobs.renovate.secrets);
   assert.deepEqual(coordinator.jobs.renovate.with, { target: '${{ matrix.target }}' });
-  assert.deepEqual(coordinator.jobs.renovate.strategy.matrix.target, PUBLIC_TARGETS.filter(target => !['JFusco/renovate-config', 'JFusco/accessibility-standards'].includes(target)));
+  assert.deepEqual(coordinator.jobs.renovate.strategy.matrix.target, PUBLIC_TARGETS.filter(target => !['JFusco/renovate-config', 'JFusco/accessibility-standards', 'JFusco/lattice'].includes(target)));
   assert.equal(coordinator.jobs.renovate.strategy['fail-fast'], false);
   assert.equal(coordinator.jobs.renovate.uses, baselineUses);
-  assert.equal(coordinator.jobs.renovate.if, "github.event_name != 'workflow_dispatch' || !inputs.canary_only");
+  assert.equal(coordinator.jobs.renovate.if, "github.event_name != 'workflow_dispatch' || (!inputs.canary_only && !inputs.lattice_only)");
   assert.deepEqual(coordinator.on.workflow_dispatch.inputs.canary_only,
     { description: 'Run only the renovate-config companion canary', required: false, default: false, type: 'boolean' });
+  assert.deepEqual(coordinator.on.workflow_dispatch.inputs.lattice_only,
+    { description: 'Run only the Lattice target', required: false, default: false, type: 'boolean' });
   assert.deepEqual(coordinator.permissions, { contents: 'read' });
   assert.equal(coordinator.concurrency['cancel-in-progress'], false);
   assert.notEqual(coordinator.concurrency.group, workflow.jobs.renovate.concurrency.group);
@@ -161,7 +176,7 @@ test('self-canary W/C pairing leaves every other caller on its existing release'
   }
 });
 
-test('canary pins resolve to reviewed immutable commits and only self is admitted', () => {
+test('immutable pins resolve to the reviewed configuration and preserve companion admission', () => {
   const pairing = JSON.parse(fs.readFileSync(path.join(root, 'workflow-release.json')));
   const show = file => {
     const result = spawnSync('git', ['show', file], { cwd: root, encoding: 'utf8' });
@@ -169,6 +184,7 @@ test('canary pins resolve to reviewed immutable commits and only self is admitte
     return result.stdout;
   };
   const policy = JSON.parse(show(`${pairing.configurationCommit}:companion-issues.json`));
+  assert.match(show(`${pairing.configurationCommit}:scripts/runner-profile.cjs`), /'JFusco\/lattice'/);
   assert.deepEqual(Object.keys(policy.targets), ['JFusco/renovate-config']);
   assert.ok(Number.isFinite(Date.parse(policy.targets['JFusco/renovate-config'].startedAt)));
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'companion-issues.json'))), policy);
