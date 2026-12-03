@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "configurationCommit": "4bd98018fd52ea2e259fcf30ac5dfc02365dc3a1",
+  "version": "1.4.0",
+  "configurationCommit": "948846b6e1fb51ac91ecdbee46bd23bff1a957d0",
   "renovateVersion": "44.190.0",
-  "workflowCommit": "f2f8cdbff748d378b5faf2a99ff993b2a2a35c1d"
+  "workflowCommit": "436f0e10db0ccb799ddbc66c5209820698ac2c3e"
 }
