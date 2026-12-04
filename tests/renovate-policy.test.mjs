@@ -31,6 +31,46 @@ test('first-party majors and patches bypass delays within the same ten-slot capa
   }
 });
 
+test('Office repositories with pnpm 11 or newer wait for first-party npm updates', async () => {
+  const repositories = ['accessibility-standards', 'brain', 'cms-field-vocabulary', 'the-office', 'ui-design-brain'];
+  for (const repository of repositories) {
+    for (const pnpm of ['11.29.0', '12.26.0']) {
+      for (const updateType of ['major', 'minor', 'patch']) {
+        const rule = await applyPackageRules({
+          ...maintenance,
+          repository: `JFusco/${repository}`,
+          extractedConstraints: { pnpm },
+          manager: 'npm',
+          datasource: 'npm',
+          packageName: 'ui-design-brain',
+          updateType,
+        }, 'update-type');
+        assert.equal(rule.minimumReleaseAge, '1 day');
+        assert.equal(rule.internalChecksFilter, 'strict');
+        assert.equal(rule.minimumReleaseAgeBehaviour, 'timestamp-required');
+        assert.deepEqual(rule.schedule, []);
+        assert.equal(rule.dependencyDashboardApproval, false);
+        assert.equal(rule.commitMessageSuffix, '[skip release]');
+      }
+    }
+  }
+
+  for (const [repository, pnpm, packageName, updateType, expectedAge] of [
+    ['JFusco/brain', '10.34.9', 'ui-design-brain', 'patch', null],
+    ['JFusco/brain', '11.x || 10.x', 'ui-design-brain', 'patch', null],
+    ['JFusco/lattice', '12.26.0', 'ui-design-brain', 'patch', null],
+    ['JFusco/the-office', undefined, 'ui-design-brain', 'patch', null],
+    ['JFusco/the-office', '12.26.0', 'ui-design-brain', 'pin', null],
+    ['JFusco/the-office', '12.26.0', 'third-party', 'patch', '7 days'],
+  ]) {
+    const rule = await applyPackageRules({
+      ...standard, repository, extractedConstraints: { pnpm }, manager: 'npm',
+      datasource: 'npm', packageName, updateType,
+    }, 'update-type');
+    assert.equal(rule.minimumReleaseAge, expectedAge);
+  }
+});
+
 test('ordinary versions age; majors require approval; digest/pins are scheduled without age claims', async () => {
   for (const manager of ['npm', 'github-actions']) {
     for (const type of ['major', 'minor', 'patch', 'pin', 'pinDigest', 'digest', 'rollback', 'replacement']) {
@@ -154,6 +194,35 @@ test('the pinned managers extract nested npm manifests, tooling requirements and
       fs.writeFileSync(path.join(temp, file), content);
       const extracted = await npm.extractPackageFile(content, file, {});
       assert.ok(extracted.deps.some(dep => dep.depName === 'ui-design-brain'), file);
+    }
+    const packageFile = 'package.json';
+    const hash = 'a'.repeat(128);
+    for (const [toolchain, expectedAge] of [
+      [{ packageManager: `pnpm@11.29.0+sha512.${hash}` }, '1 day'],
+      [{ packageManager: 'pnpm@10.34.9' }, null],
+      [{ engines: { pnpm: '11.x || 10.x' } }, null],
+      [{}, null],
+    ]) {
+      const content = JSON.stringify({
+        name: 'fixture',
+        ...toolchain,
+        dependencies: { 'ui-design-brain': '1.0.0' },
+      });
+      fs.writeFileSync(path.join(temp, packageFile), content);
+      const extracted = await npm.extractPackageFile(content, packageFile, {});
+      const dependency = extracted.deps.find(dep => dep.depName === 'ui-design-brain');
+      assert.ok(dependency);
+      const policy = await applyPackageRules({
+        ...standard,
+        ...dependency,
+        packageName: dependency.depName,
+        repository: 'JFusco/the-office',
+        manager: 'npm',
+        updateType: 'patch',
+        constraints: { pnpm: expectedAge ? '10.34.9' : '12.26.0' },
+        extractedConstraints: extracted.extractedConstraints,
+      }, 'update-type');
+      assert.equal(policy.minimumReleaseAge, expectedAge, JSON.stringify(toolchain));
     }
     const fixtures = read('tests/fixtures/consumers.json');
     assert.deepEqual(filterIgnoredFiles(['package.json', 'templates/site/package.json', 'templates/site/pnpm-lock.yaml', 'templates/site/.github/workflows/ci.yml'], fixtures.migrator.ignorePaths), ['package.json']);
