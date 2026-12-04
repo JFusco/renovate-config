@@ -69,11 +69,14 @@ seven-day age claim. Rollbacks/replacements stay separate for explicit review.
 Routine third-party majors stay ungrouped and require Dependency Dashboard
 approval, with Monday and age requirements retained.
 
-Last, npm `accessibility-standards`, `cms-field-vocabulary`, `ui-design-brain` and
+First-party npm packages `accessibility-standards`, `cms-field-vocabulary`, `ui-design-brain` and
 `@verndale/ui-design-brain` override schedule to empty, age to null, dashboard
 approval to false and group to null, with higher PR priority. Exact pins stay
-exact; newer releases reuse existing package PRs. Immediacy means eligibility on
-every scan, without schedule, age, dashboard or hourly delay. Shared ten-slot
+exact; newer releases reuse existing package PRs. These packages are eligible on every scan after applicable age checks, with no
+dashboard or hourly delay. In the five Office GitHub repositories, a package
+file with a pnpm 11 or newer pin gets a strict one-day age filter for these
+version updates. The minimum matches pnpm's CI install policy. Renovate also
+applies its standard 30-minute release-age buffer. Shared ten-slot
 capacity and GitHub scheduling still constrain delivery; priority reserves no
 slots. Lockfile refreshes have their own whole-Monday schedule and do not
 establish the age of every transitive resolution.

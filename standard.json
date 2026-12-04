@@ -117,6 +117,30 @@
       "dependencyDashboardApproval": false,
       "groupName": null,
       "prPriority": 10
+    },
+    {
+      "description": "Match the minimum release age for first-party updates in Office repositories using pnpm 11 or newer.",
+      "matchRepositories": [
+        "JFusco/accessibility-standards",
+        "JFusco/brain",
+        "JFusco/cms-field-vocabulary",
+        "JFusco/the-office",
+        "JFusco/ui-design-brain"
+      ],
+      "matchManagers": ["npm"],
+      "matchDatasources": ["npm"],
+      "matchPackageNames": [
+        "accessibility-standards",
+        "cms-field-vocabulary",
+        "ui-design-brain",
+        "@verndale/ui-design-brain"
+      ],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "matchJsonata": [
+        "$exists($match(extractedConstraints.pnpm, /^(1[1-9]|[2-9][0-9]|[1-9][0-9]{2,})[.][0-9]+[.][0-9]+([+]sha(224|256|384|512)[.][0-9a-fA-F]+)?$/))"
+      ],
+      "minimumReleaseAge": "1 day",
+      "internalChecksFilter": "strict"
     }
   ]
 }
