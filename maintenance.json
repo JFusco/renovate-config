@@ -28,6 +28,20 @@
         "engines"
       ],
       "rangeStrategy": "widen"
+    },
+    {
+      "description": "Keep pnpm workspace override ranges on the age-filtered version update path.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "pnpm-workspace.overrides"
+      ],
+      "rangeStrategy": "replace",
+      "internalChecksFilter": "strict"
     }
   ]
 }
