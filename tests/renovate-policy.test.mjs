@@ -242,3 +242,25 @@ test('the pinned managers extract nested npm manifests, tooling requirements and
     assert.ok(extracted.deps.some(dep => dep.depName === 'JFusco/renovate-config' && dep.currentDigest === 'a'.repeat(40)));
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 });
+
+test('workspace overrides avoid unfiltered pins while publisher dependencies stay pinned', async () => {
+  const { getRangeStrategy } = await engine('modules/manager/npm/range.js');
+  const { api } = await engine('modules/versioning/npm/index.js');
+  const { filterInternalChecks } = await engine('workers/repository/process/lookup/filter-checks.js');
+  for (const depName of ['@tufjs/models>minimatch', '@tufjs/models@4>minimatch', 'minimatch@>=7.4.0 <11.0.8']) {
+    const config = mergeChildConfig(getDefaultConfig(), maintenance);
+    const input = { ...config, depName, packageName: 'minimatch', manager: 'npm', datasource: 'npm',
+      depType: 'pnpm-workspace.overrides', currentValue: '^11.0.8', currentVersion: '11.0.13' };
+    const rule = await applyPackageRules(input);
+    assert.equal(getRangeStrategy(rule), 'replace');
+    assert.equal(api.getNewValue({ ...rule, currentValue: '11.0.13', newVersion: '11.0.20' }), '11.0.20');
+    const recent = { version: '11.0.20', releaseTimestamp: new Date(Date.now() - 3600000).toISOString() };
+    const mature = { version: '11.0.19', releaseTimestamp: new Date(Date.now() - 10 * 86400000).toISOString() };
+    const pending = await filterInternalChecks(rule, api, 'patch', [recent]);
+    assert.equal(pending.pendingChecks, true);
+    const eligible = await filterInternalChecks(rule, api, 'patch', [mature, recent]);
+    assert.equal(eligible.pendingChecks, false);
+    assert.equal(eligible.release.version, mature.version);
+    assert.equal(getRangeStrategy(await applyPackageRules({ ...input, depType: 'dependencies' })), 'pin');
+  }
+});

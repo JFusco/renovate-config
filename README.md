@@ -81,6 +81,13 @@ capacity and GitHub scheduling still constrain delivery; priority reserves no
 slots. Lockfile refreshes have their own whole-Monday schedule and do not
 establish the age of every transitive resolution.
 
+Publisher installs keep ranges in `pnpm-workspace.yaml` overrides. Renovate
+44.190.0 emits range-to-pin updates before it filters versions by publication
+time. The publisher preset uses `replace` for these overrides so normal
+version rules apply and already exact versions remain exact. Direct package
+dependencies still use the publisher pin strategy. Frozen installs remain
+the final check for transitive resolutions.
+
 Only publishers receive release-suppression metadata, including
 `[SECURITY] [skip release]`. Their shared complete-message filter excludes marked
 commits from release analysis and notes; a marked head cannot hide earlier
