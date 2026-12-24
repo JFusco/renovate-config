@@ -5,7 +5,7 @@ The [companion-issue rollout plan](COMPANION-ROLLOUT.md) admits only
 targets remain inactive. Manual verification uses `canary_only=true` so it
 does not launch unrelated scans. Expansion requires separate approval.
 
-Shared Renovate presets and a fixed GitHub App runner for ten repositories.
+Shared Renovate presets and a fixed GitHub App runner for twelve repositories.
 Renovate proposes routine updates; Dependabot initially produces eligible
 alert-driven security repairs. Joe and repository maintainers operate this system.
 Branch protection remains deferred. Configuration and passing fixture checks are
@@ -21,6 +21,8 @@ not live delivery or vulnerability-closure evidence.
 | JFusco/brain | standard; root package/lock and independent web/brain package/lock | Office |
 | JFusco/design-passport | standard; npm root/workspace lock and companion package; retain catalog sync | Maintainer |
 | JFusco/the-office | standard; application package/lock and Actions, after hosted isolated Quality passes | Maintainer |
+| JFusco/module-catalog | maintenance for the npm publisher and Actions | Office |
+| JFusco/project-memory | standard for the root package, lockfile and Actions | Office |
 | JFusco/lattice | standard; root and workspace package manifests, shared lockfile and Actions | Maintainer |
 | JFusco/renovate-config | standard with only github-actions; engine upgrades remain deliberate | Maintainer |
 | verndale/migrator | standard plus pip_requirements for requirements-tooling.txt; owned root/UI manifests, locks and Actions | Maintainer |
@@ -98,7 +100,7 @@ and an appropriate unmarked commit. Never use `[skip ci]` for maintenance.
 
 The reviewed reusable `renovate-run.yml` accepts exactly one string input,
 `target`, and the two explicitly named App secrets. The central coordinator
-selects only its nine fixed JFusco targets. Each private Verndale caller selects
+selects only its ten fixed JFusco targets. Each private Verndale caller selects
 only itself, must remain private, and is gated by
 `vars.PIN_COURIER_ENABLED == 'true'`, initially unset. Execution must be on main.
 Release dispatch payloads cannot select repositories, refs, commands or flags.
@@ -142,10 +144,21 @@ shared admission list. Verify the publisher independently with
 gh workflow run renovate.yml -R JFusco/renovate-config --ref main -f module_catalog_only=true
 ```
 
-The Module Catalog-only option takes precedence over the other manual selectors.
+The Module Catalog-only option takes precedence over Lattice and the canary.
 Leave Dependabot version updates enabled until the target completes its first
 successful Pin Courier scan. The publisher uses the maintenance preset, and
 Dependabot continues to handle security updates.
+
+Project Memory starts disabled. First verify that Pin Courier has installation
+access to `JFusco/project-memory`. Then set `PIN_COURIER_PROJECT_MEMORY_TARGETS`
+to `["JFusco/project-memory"]` in `JFusco/renovate-config`. Keep the shared
+target list and companion policy unchanged. The Project Memory selector
+takes precedence over all other manual selectors. Verify it independently with
+
+```sh
+gh workflow run renovate.yml -R JFusco/renovate-config --ref main -f project_memory_only=true
+```
+
 Unlisted targets validate but mint no token and perform no scan. The complete
 public matrix remains explicit; invalid caller/target combinations still fail
 before admission is considered. Private admission uses only its caller's
