@@ -39,7 +39,7 @@ concurrency:
 jobs:
   canary:
     if: github.event_name != 'workflow_dispatch' || (!inputs.brain_ui_only && !inputs.project_memory_only && !inputs.lattice_only && !inputs.module_catalog_only)
-    uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@8e98ea380524e58494df73b1b2c80fc62c814b74 # v1.2.0
+    uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@436f0e10db0ccb799ddbc66c5209820698ac2c3e # v1.4.0
     with:
       target: JFusco/renovate-config
     secrets:
@@ -47,7 +47,7 @@ jobs:
       RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
   accessibility:
     if: github.event_name != 'workflow_dispatch' || (!inputs.brain_ui_only && !inputs.project_memory_only && !inputs.canary_only && !inputs.lattice_only && !inputs.module_catalog_only)
-    uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@8e98ea380524e58494df73b1b2c80fc62c814b74 # v1.2.0
+    uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@436f0e10db0ccb799ddbc66c5209820698ac2c3e # v1.4.0
     with:
       target: JFusco/accessibility-standards
     secrets:
@@ -55,7 +55,7 @@ jobs:
       RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
   lattice:
     if: github.event_name != 'workflow_dispatch' || (!inputs.brain_ui_only && !inputs.project_memory_only && !inputs.module_catalog_only && (inputs.lattice_only || !inputs.canary_only))
-    uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@f2f8cdbff748d378b5faf2a99ff993b2a2a35c1d # v1.3.0
+    uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@436f0e10db0ccb799ddbc66c5209820698ac2c3e # v1.4.0
     with:
       target: JFusco/lattice
     secrets:
@@ -96,7 +96,7 @@ jobs:
           - JFusco/brain
           - JFusco/design-passport
           - JFusco/the-office
-    uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@c13f985540c9c23527aede87836eb08c285548f1 # v1.0.0
+    uses: JFusco/renovate-config/.github/workflows/renovate-run.yml@436f0e10db0ccb799ddbc66c5209820698ac2c3e # v1.4.0
     with:
       target: ${{ matrix.target }}
     secrets:
@@ -116,7 +116,7 @@ jobs:
           persist-credentials: false
       - name: Mint one-destination dispatch token
         id: token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.RENOVATE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
@@ -142,7 +142,7 @@ jobs:
           persist-credentials: false
       - name: Mint one-destination dispatch token
         id: token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.RENOVATE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
