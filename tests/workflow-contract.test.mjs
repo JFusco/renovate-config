@@ -73,12 +73,13 @@ test('actual admission program stays paused by default and accepts only fixed pu
   assert.equal(env.LATTICE_TARGETS_JSON, "${{ vars.PIN_COURIER_LATTICE_TARGETS || '[]' }}");
   assert.equal(env.MODULE_CATALOG_TARGETS_JSON, "${{ vars.PIN_COURIER_MODULE_CATALOG_TARGETS || '[]' }}");
   assert.equal(env.PROJECT_MEMORY_TARGETS_JSON, "${{ vars.PIN_COURIER_PROJECT_MEMORY_TARGETS || '[]' }}");
+  assert.equal(env.BRAIN_UI_TARGETS_JSON, "${{ vars.PIN_COURIER_BRAIN_UI_TARGETS || '[]' }}");
   const script = run.match(/^node <<'JS'\n([\s\S]*)\nJS\n?$/)[1];
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'pin-courier-admission-'));
   try {
     fs.symlinkSync(root, path.join(temp, 'pin-courier-config'), 'dir');
     const sharedTargets = '["JFusco/brain"]';
-    for (const [caller, target, targets, flag, expected, latticeTargets = '[]', moduleCatalogTargets = '[]', projectMemoryTargets = '[]'] of [
+    for (const [caller, target, targets, flag, expected, latticeTargets = '[]', moduleCatalogTargets = '[]', projectMemoryTargets = '[]', brainUITargets = '[]'] of [
       ['JFusco/renovate-config', 'JFusco/brain', '[]', '', false],
       ['JFusco/renovate-config', 'JFusco/brain', sharedTargets, '', true],
       ['JFusco/renovate-config', 'JFusco/accessibility-standards', '["JFusco/accessibility-standards"]', '', true],
@@ -100,6 +101,13 @@ test('actual admission program stays paused by default and accepts only fixed pu
       ['JFusco/renovate-config', 'JFusco/module-catalog', sharedTargets, '', null, '[]', '{}'],
       ['JFusco/renovate-config', 'JFusco/brain', sharedTargets, '', true, '[]', '["JFusco/module-catalog"]'],
       ['JFusco/renovate-config', 'JFusco/brain', '["JFusco/module-catalog"]', '', null],
+      ['JFusco/renovate-config', 'JFusco/brain-ui', sharedTargets, '', false],
+      ['JFusco/renovate-config', 'JFusco/brain-ui', '["JFusco/brain-ui"]', '', false],
+      ['JFusco/renovate-config', 'JFusco/brain-ui', sharedTargets, '', true, '[]', '[]', '[]', '["JFusco/brain-ui"]'],
+      ['JFusco/renovate-config', 'JFusco/brain-ui', sharedTargets, '', null, '[]', '[]', '[]', '["JFusco/brain"]'],
+      ['JFusco/renovate-config', 'JFusco/brain-ui', sharedTargets, '', null, '[]', '[]', '[]', '{}'],
+      ['JFusco/renovate-config', 'JFusco/brain', sharedTargets, '', true, '[]', '[]', '[]', '["JFusco/brain-ui"]'],
+      ['JFusco/renovate-config', 'JFusco/brain', '["JFusco/brain-ui"]', '', null],
       ['JFusco/renovate-config', 'JFusco/project-memory', sharedTargets, '', false],
       ['JFusco/renovate-config', 'JFusco/project-memory', '["JFusco/project-memory"]', '', false],
       ['JFusco/renovate-config', 'JFusco/project-memory', sharedTargets, '', true, '[]', '[]', '["JFusco/project-memory"]'],
@@ -114,7 +122,7 @@ test('actual admission program stays paused by default and accepts only fixed pu
       const result = spawnSync(process.execPath, ['-e', script], { cwd: temp, encoding: 'utf8', env: {
         PATH: process.env.PATH, GITHUB_REPOSITORY: caller, INPUT_TARGET: target, PUBLIC_TARGETS_JSON: targets,
         LATTICE_TARGETS_JSON: latticeTargets, MODULE_CATALOG_TARGETS_JSON: moduleCatalogTargets,
-        PROJECT_MEMORY_TARGETS_JSON: projectMemoryTargets, PRIVATE_ENABLED: flag, GITHUB_OUTPUT: output,
+        PROJECT_MEMORY_TARGETS_JSON: projectMemoryTargets, BRAIN_UI_TARGETS_JSON: brainUITargets, PRIVATE_ENABLED: flag, GITHUB_OUTPUT: output,
       } });
       assert.equal(result.status === 0, expected !== null);
       assert.equal(fs.readFileSync(output, 'utf8'), expected === null ? '' : `active=${expected}\n`);
