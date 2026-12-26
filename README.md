@@ -68,16 +68,27 @@ third-party major/minor/patch versions require seven days of age with timestamps
 required. Ordinary minor/patch and pin/digest changes group by manager. Actions
 and reusable workflows are SHA-pinned. Pins/digests remain scheduled without a
 seven-day age claim. Rollbacks/replacements stay separate for explicit review.
-Routine third-party majors stay ungrouped and require Dependency Dashboard
-approval, with Monday and age requirements retained.
+Routine third-party majors stay ungrouped. Maintainers outside the
+Office list keep their current Dependency Dashboard approval and age rules.
+
+For `JFusco/accessibility-standards`, `JFusco/brain`, `JFusco/brain-ui`,
+`JFusco/cms-field-vocabulary`, `JFusco/module-catalog`, `JFusco/project-memory`
+and `JFusco/ui-design-brain`, the final rule requires 14 days of release age
+and a timestamp for every major, including first-party packages. Pin Courier
+can propose each eligible update on its usual schedule without a dashboard
+click. The Office checks the `renovate/office-major-` branch and the signed
+`Office-Update-Type: major` commit marker. It reviews one major per repository
+through paired regression tests, independent review and post-merge checks.
+Renovate automerge stays off. Restore dashboard approval before rolling
+back the Office gate. Keep the two markers on open major branches.
 
 First-party npm packages `accessibility-standards`, `cms-field-vocabulary`, `ui-design-brain` and
-`@verndale/ui-design-brain` override schedule to empty, age to null, dashboard
+`@verndale/ui-design-brain` normally override schedule to empty, age to null, dashboard
 approval to false and group to null, with higher PR priority. Exact pins stay
 exact; newer releases reuse existing package PRs. These packages are eligible on every scan after applicable age checks, with no
-dashboard or hourly delay. In the five Office GitHub repositories, a package
+dashboard or hourly delay. In the five repositories listed in the pnpm rule, a package
 file with a pnpm 11 or newer pin gets a strict one-day age filter for these
-version updates. The minimum matches pnpm's CI install policy. Renovate also
+version updates unless the stricter Office major rule applies. The minimum matches pnpm's CI install policy. Renovate also
 applies its standard 30-minute release-age buffer. Shared ten-slot
 capacity and GitHub scheduling still constrain delivery; priority reserves no
 slots. Lockfile refreshes have their own whole-Monday schedule and do not

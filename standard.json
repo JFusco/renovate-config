@@ -141,6 +141,28 @@
       ],
       "minimumReleaseAge": "1 day",
       "internalChecksFilter": "strict"
+    },
+    {
+      "description": "The Office reviews individual majors after fourteen days in managed repositories.",
+      "matchRepositories": [
+        "JFusco/accessibility-standards",
+        "JFusco/brain",
+        "JFusco/brain-ui",
+        "JFusco/cms-field-vocabulary",
+        "JFusco/module-catalog",
+        "JFusco/project-memory",
+        "JFusco/ui-design-brain"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": null,
+      "dependencyDashboardApproval": false,
+      "minimumReleaseAge": "14 days",
+      "internalChecksFilter": "strict",
+      "additionalBranchPrefix": "office-major-",
+      "commitBody": "Office-Update-Type: major",
+      "automerge": false
     }
   ]
 }

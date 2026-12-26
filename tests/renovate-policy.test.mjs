@@ -14,7 +14,7 @@ async function effective(base, depName, updateType, manager = 'npm') {
   return applyPackageRules({ ...base, depName, packageName: depName, updateType, manager, datasource: manager === 'npm' ? 'npm' : 'github-tags' });
 }
 
-test('first-party majors and patches bypass delays within the same ten-slot capacity', async () => {
+test('outside the Office list first-party majors and patches bypass delays within the same ten-slot capacity', async () => {
   for (const name of ['accessibility-standards', 'cms-field-vocabulary', 'ui-design-brain', '@verndale/ui-design-brain']) {
     for (const type of ['major', 'patch']) {
       const rule = await effective(standard, name, type);
@@ -45,7 +45,7 @@ test('Office repositories with pnpm 11 or newer wait for first-party npm updates
           packageName: 'ui-design-brain',
           updateType,
         }, 'update-type');
-        assert.equal(rule.minimumReleaseAge, '1 day');
+        assert.equal(rule.minimumReleaseAge, updateType === 'major' && repository !== 'the-office' ? '14 days' : '1 day');
         assert.equal(rule.internalChecksFilter, 'strict');
         assert.equal(rule.minimumReleaseAgeBehaviour, 'timestamp-required');
         assert.deepEqual(rule.schedule, []);
