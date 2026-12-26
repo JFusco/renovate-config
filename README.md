@@ -5,7 +5,7 @@ The [companion-issue rollout plan](COMPANION-ROLLOUT.md) admits only
 targets remain inactive. Manual verification uses `canary_only=true` so it
 does not launch unrelated scans. Expansion requires separate approval.
 
-Shared Renovate presets and a fixed GitHub App runner for twelve repositories.
+Shared Renovate presets and a fixed GitHub App runner for thirteen repositories.
 Renovate proposes routine updates; Dependabot initially produces eligible
 alert-driven security repairs. Joe and repository maintainers operate this system.
 Branch protection remains deferred. Configuration and passing fixture checks are
@@ -152,11 +152,20 @@ Dependabot continues to handle security updates.
 Project Memory starts disabled. First verify that Pin Courier has installation
 access to `JFusco/project-memory`. Then set `PIN_COURIER_PROJECT_MEMORY_TARGETS`
 to `["JFusco/project-memory"]` in `JFusco/renovate-config`. Keep the shared
-target list and companion policy unchanged. The Project Memory selector
-takes precedence over all other manual selectors. Verify it independently with
+target list and companion policy unchanged. The Project Memory selector takes precedence over older selectors. Verify it independently with
 
 ```sh
 gh workflow run renovate.yml -R JFusco/renovate-config --ref main -f project_memory_only=true
+```
+
+Brain UI uses the standard consumer preset. Verify installation access to
+`JFusco/brain-ui` and the merged consumer configuration before setting
+`PIN_COURIER_BRAIN_UI_TARGETS` to `["JFusco/brain-ui"]`. Keep this repository
+out of the shared list. The Brain UI selector takes precedence over all
+other manual selectors. Run the isolated scan with
+
+```sh
+gh workflow run renovate.yml -R JFusco/renovate-config --ref main -f brain_ui_only=true
 ```
 
 Unlisted targets validate but mint no token and perform no scan. The complete
