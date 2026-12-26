@@ -6,7 +6,7 @@ const path = require('node:path');
 const PUBLIC_TARGETS = Object.freeze(['JFusco/renovate-config', 'JFusco/ui-design-brain',
   'JFusco/cms-field-vocabulary', 'JFusco/brain', 'JFusco/design-passport', 'JFusco/the-office',
   'JFusco/accessibility-standards', 'JFusco/lattice', 'JFusco/module-catalog',
-  'JFusco/project-memory']);
+  'JFusco/project-memory', 'JFusco/brain-ui']);
 const PRIVATE_TARGETS = Object.freeze(['verndale/migrator', 'verndale/ai-orchestration']);
 const CATALOG_COMMANDS = Object.freeze(['^pnpm install --frozen-lockfile --ignore-scripts$', '^pnpm catalog:sync$']);
 
