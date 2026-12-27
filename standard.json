@@ -149,6 +149,7 @@
         "JFusco/brain",
         "JFusco/brain-ui",
         "JFusco/cms-field-vocabulary",
+        "JFusco/context-wiki",
         "JFusco/module-catalog",
         "JFusco/project-memory",
         "JFusco/ui-design-brain"

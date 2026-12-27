@@ -8,7 +8,7 @@ const { applyPackageRules } = await engine('util/package-rules/index.js');
 const { generateBranchName } = await engine('workers/repository/updates/branch-name.js');
 const { getConfig } = await engine('config/defaults.js');
 const { mergeChildConfig } = await engine('config/utils.js');
-const managed = new Set(['accessibility-standards', 'brain', 'brain-ui', 'cms-field-vocabulary',
+const managed = new Set(['accessibility-standards', 'brain', 'brain-ui', 'cms-field-vocabulary', 'context-wiki',
   'module-catalog', 'project-memory', 'ui-design-brain'].map(name => 'JFusco/' + name));
 
 for (const preset of ['standard', 'maintenance']) {
