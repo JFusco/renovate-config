@@ -159,7 +159,7 @@
       "ignoreDeprecated": true,
       "rollbackPrs": false,
       "schedule": [],
-      "minimumReleaseAge": "1 day",
+      "minimumReleaseAge": null,
       "internalChecksFilter": "strict",
       "groupName": null,
       "automerge": false,

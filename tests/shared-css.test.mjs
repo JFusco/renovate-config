@@ -48,10 +48,11 @@ for (const [app, packageFile] of Object.entries(paths)) {
     assert.equal(pre.rangeStrategy, 'pin');
     assert.equal(pre.internalChecksFilter, 'strict');
     assert.equal(pre.rollbackPrs, false);
-    assert.equal(pre.minimumReleaseAgeBehaviour, 'timestamp-required');
+    assert.equal(pre.minimumReleaseAge, null);
     assert.match(pre.prBodyNotes.join(' '), /compatibility review.*0[.]x/);
-    for (const [type, version, hours] of [['patch', '0.2.1', 24], ['minor', '0.3.0', 24], ['major', '1.0.0', 336]]) {
+    for (const [type, version] of [['patch', '0.2.1'], ['minor', '0.3.0'], ['major', '1.0.0']]) {
       const config = await apply(rules, type);
+      assert.equal(config.minimumReleaseAge, type === 'major' ? '14 days' : null);
       assert.equal(config.enabled, true);
       assert.equal(config.automerge, false);
       const notes = getPrNotes({ upgrades: [{ ...config, newValue: version }] });
@@ -61,13 +62,19 @@ for (const [app, packageFile] of Object.entries(paths)) {
       assert.deepEqual(config.schedule, []);
       assert.equal(config.dependencyDashboardApproval, false);
       if (type === 'major') {
+        assert.equal(config.minimumReleaseAgeBehaviour, 'timestamp-required');
         assert.equal(config.additionalBranchPrefix, 'office-major-');
         assert.equal(config.commitBody, 'Office-Update-Type: major');
       }
-      for (const age of [null, hours - 1, hours + 1]) {
-        const release = { version, releaseTimestamp: age && hoursAgo(age) };
+      // Only majors wait for fourteen days plus the engine's 30-minute buffer.
+      const ages = type === 'major'
+        ? [[null, true], [336, true], [336.5 - 1 / 60, true], [336.5 + 1 / 60, false]]
+        : [[null, false], [0, false]];
+      for (const [age, pending] of ages) {
+        const release = { version, releaseTimestamp: age === null ? null : hoursAgo(age) };
         const result = await filterInternalChecks(pre, api, type, [release]);
-        assert.equal(result.pendingChecks, !age || age < hours, type + ' age ' + age);
+        assert.equal(result.pendingChecks, pending, type + ' age ' + age);
+        if (!pending) assert.equal(result.release?.version, version);
       }
     }
     for (const type of ['pin', 'pinDigest', 'digest', 'rollback', 'replacement', 'lockFileMaintenance']) {
@@ -83,7 +90,7 @@ for (const [app, packageFile] of Object.entries(paths)) {
     assert.deepEqual(filterVersions(pre, '0.0.0-alpha', '0.0.0', [{ version: '0.0.0' }], api), []);
     const result = await filterInternalChecks(pre, api, 'non-major',
       [{ version: '0.2.1', releaseTimestamp: hoursAgo(26) }, { version: '0.3.0', releaseTimestamp: hoursAgo(1) }]);
-    assert.equal(result.release.version, '0.2.1');
+    assert.equal(result.release.version, '0.3.0');
     assert.equal(result.pendingChecks, false);
   });
 
@@ -93,7 +100,7 @@ for (const [app, packageFile] of Object.entries(paths)) {
     const misplaced = await apply(rules, 'minor', { ...lowercase, packageFile: paths[other] });
     assert.equal(misplaced.enabled, false);
     const eligible = await apply(rules, 'minor', lowercase);
-    assert.equal(eligible.minimumReleaseAge, '1 day');
+    assert.equal(eligible.minimumReleaseAge, null);
     assert.equal(eligible.groupName, null);
     const original = base.packageRules.filter(rule => !rule.matchPackageNames?.includes(name));
     for (const extra of [{ packageFile: paths[other] }, { depType: 'dependencies' }, { datasource: 'git-tags' },

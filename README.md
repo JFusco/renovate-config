@@ -105,12 +105,17 @@ versions. Quality checks that record against the actual manifest change,
 the archive and the release record. The Office verifies the installed
 app and its signed commits and links the issue before merge.
 
-Eligible patch and minor proposals run separately on any scan after a strict
-one-day minimum plus the engine buffer. Majors retain the Office fourteen-day
-minimum and both markers. Require a cumulative CSS and changelog comparison
-and compatibility review on the current head for every version, including
-0.x patches. Verify the current release record and archive, including on
-lockfile-only refreshes. For withdrawal or missing evidence, hold open PRs
+Stable patch and minor releases are eligible on the next scan, even if npm
+omits the publication timestamp. With no minimum age, Renovate skips the
+timestamp check and buffer for these proposals. The two consumer workspaces
+exempt this package name from pnpm’s install delay for all versions.
+Major proposals still require a timestamp, fourteen days plus the engine’s
+30-minute buffer, and both Office markers.
+
+The Office reviews and merges proposals for both apps. Compare the cumulative
+CSS and changelog changes and review compatibility on the current head for
+every version, including 0.x patches. Always verify the current release record
+and archive, even on lockfile-only refreshes. For withdrawal or missing evidence, hold open PRs
 in The Office and append a final rule matching only that repository,
 `matchManagers: ["npm"]` and `matchPackageNames: ["@jfusco/brain-ui"]`
 with `enabled: false`. Verify the pause before recovery.
