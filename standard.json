@@ -143,6 +143,31 @@
       "internalChecksFilter": "strict"
     },
     {
+      "description": "Review exact shared CSS pins separately in the two approved development manifests.",
+      "matchRepositories": ["JFusco/brain", "JFusco/project-memory"],
+      "matchManagers": ["npm"],
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["@jfusco/brain-ui"],
+      "matchDepTypes": ["devDependencies"],
+      "matchJsonata": [
+        "$lowercase(repository) = 'jfusco/brain' and packageFile = 'web/brain/package.json'",
+        "$lowercase(repository) = 'jfusco/project-memory' and packageFile = 'package.json'"
+      ],
+      "rangeStrategy": "pin",
+      "allowedVersions": "/^([1-9][0-9]*[.][0-9]+[.][0-9]+|0[.][1-9][0-9]*[.][0-9]+|0[.]0[.][1-9][0-9]*)$/",
+      "ignoreUnstable": true,
+      "ignoreDeprecated": true,
+      "rollbackPrs": false,
+      "schedule": [],
+      "minimumReleaseAge": "1 day",
+      "internalChecksFilter": "strict",
+      "groupName": null,
+      "automerge": false,
+      "prBodyNotes": [
+        "Require compatibility review for every release including 0.x patches and minors. Compare the full CSS and changelog since the installed pin and verify the archive against the reviewed release record."
+      ]
+    },
+    {
       "description": "The Office reviews individual majors after fourteen days in managed repositories.",
       "matchRepositories": [
         "JFusco/accessibility-standards",
@@ -164,6 +189,40 @@
       "additionalBranchPrefix": "office-major-",
       "commitBody": "Office-Update-Type: major",
       "automerge": false
+    },
+    {
+      "description": "Reject shared CSS outside an exact development pin in the intended manifest.",
+      "matchRepositories": ["JFusco/brain", "JFusco/project-memory"],
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@jfusco/brain-ui"],
+      "matchJsonata": [
+        "$not(datasource = 'npm' and depType = 'devDependencies' and $exists($match(currentValue, /^[0-9]+[.][0-9]+[.][0-9]+$/)))",
+        "$lowercase(repository) = 'jfusco/brain' and $not(packageFile = 'web/brain/package.json')",
+        "$lowercase(repository) = 'jfusco/project-memory' and $not(packageFile = 'package.json')"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Keep non-version shared CSS changes under manual ownership.",
+      "matchRepositories": ["JFusco/brain", "JFusco/project-memory"],
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@jfusco/brain-ui"],
+      "matchUpdateTypes": ["pin", "pinDigest", "digest", "lockFileMaintenance", "rollback", "replacement", "bump"],
+      "enabled": false
+    },
+    {
+      "description": "Hold shared CSS in Brain until its migration and review route are approved.",
+      "matchRepositories": ["JFusco/brain"],
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@jfusco/brain-ui"],
+      "enabled": false
+    },
+    {
+      "description": "Hold shared CSS in Project Memory until its independent offline pilot is approved.",
+      "matchRepositories": ["JFusco/project-memory"],
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@jfusco/brain-ui"],
+      "enabled": false
     }
   ]
 }
