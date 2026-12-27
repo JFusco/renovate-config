@@ -8,7 +8,7 @@ const { applyPackageRules } = await engine('util/package-rules/index.js');
 const { generateBranchName } = await engine('workers/repository/updates/branch-name.js');
 const { getConfig } = await engine('config/defaults.js');
 const { mergeChildConfig } = await engine('config/utils.js');
-const managed = new Set(['accessibility-standards', 'brain', 'brain-ui', 'cms-field-vocabulary',
+const managed = new Set(['accessibility-standards', 'brain', 'brain-ui', 'cms-field-vocabulary', 'context-wiki',
   'module-catalog', 'project-memory', 'ui-design-brain'].map(name => 'JFusco/' + name));
 
 for (const preset of ['standard', 'maintenance']) {
@@ -19,7 +19,7 @@ for (const preset of ['standard', 'maintenance']) {
   test(preset + ' changes only managed majors and preserves the existing release policy', async () => {
     const targets = [...PUBLIC_TARGETS, ...PRIVATE_TARGETS];
     assert.deepEqual(new Set(office.matchRepositories), managed);
-    assert.equal(targets.filter(t => managed.has(t)).length, 7);
+    assert.equal(targets.filter(t => managed.has(t)).length, 8);
     for (const repository of targets) {
       for (const [manager, datasource, depName] of [
         ['npm', 'npm', 'vite'], ['npm', 'npm', 'ui-design-brain'], ['github-actions', 'github-tags', 'actions/checkout'],

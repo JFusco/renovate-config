@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: JFusco/renovate-config
-          ref: f6d85f169ebde441569923020ad74b5e35cf1295
+          ref: 51a03764dd800d7ff5ec32aa4fb128cf6b804eb9
           path: pin-courier-config
           persist-credentials: false
       - name: Validate fixed caller and target before credentials
@@ -43,6 +43,7 @@ jobs:
           MODULE_CATALOG_TARGETS_JSON: ${{ vars.PIN_COURIER_MODULE_CATALOG_TARGETS || '[]' }}
           PROJECT_MEMORY_TARGETS_JSON: ${{ vars.PIN_COURIER_PROJECT_MEMORY_TARGETS || '[]' }}
           BRAIN_UI_TARGETS_JSON: ${{ vars.PIN_COURIER_BRAIN_UI_TARGETS || '[]' }}
+          CONTEXT_WIKI_TARGETS_JSON: ${{ vars.PIN_COURIER_CONTEXT_WIKI_TARGETS || '[]' }}
           PRIVATE_ENABLED: ${{ vars.PIN_COURIER_ENABLED }}
         run: |
           node <<'JS'
@@ -54,6 +55,7 @@ jobs:
             ['JFusco/module-catalog', process.env.MODULE_CATALOG_TARGETS_JSON],
             ['JFusco/project-memory', process.env.PROJECT_MEMORY_TARGETS_JSON],
             ['JFusco/brain-ui', process.env.BRAIN_UI_TARGETS_JSON],
+            ['JFusco/context-wiki', process.env.CONTEXT_WIKI_TARGETS_JSON],
           ]);
           const isolated = isolatedTargets.has(target);
           const requested = JSON.parse(isolated
@@ -79,7 +81,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: JFusco/renovate-config
-          ref: f6d85f169ebde441569923020ad74b5e35cf1295
+          ref: 51a03764dd800d7ff5ec32aa4fb128cf6b804eb9
           path: pin-courier-config
           persist-credentials: false
       - name: Generate the trusted single-repository profile

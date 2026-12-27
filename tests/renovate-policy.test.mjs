@@ -147,6 +147,8 @@ test('declared consumer samples preserve owned coverage and exclusions', async (
     ['github>JFusco/renovate-config:maintenance'], 'Module Catalog publisher preset');
   assert.deepEqual(fixtures['project-memory']?.extends,
     ['github>JFusco/renovate-config:standard'], 'Project Memory consumer preset');
+  assert.deepEqual(fixtures['context-wiki']?.extends,
+    ['github>JFusco/renovate-config:standard'], 'Context Wiki consumer preset');
   assert.deepEqual(fixtures['brain-ui']?.extends,
     ['github>JFusco/renovate-config:standard'], 'Brain UI consumer preset');
   assert.deepEqual(fixtures.lattice?.extends,
@@ -161,7 +163,7 @@ test('declared consumer samples preserve owned coverage and exclusions', async (
       assert.equal(resolved.rangeStrategy, 'pin');
       assert.equal(resolved.commitMessageSuffix, '[skip release]');
     }
-    if (name === 'lattice' || name === 'project-memory' || name === 'brain-ui') {
+    if (name === 'lattice' || name === 'project-memory' || name === 'brain-ui' || name === 'context-wiki') {
       assert.deepEqual(resolved.enabledManagers, ['npm', 'github-actions']);
       assert.equal(resolved.commitMessageSuffix, undefined);
     }

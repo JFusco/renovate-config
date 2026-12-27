@@ -21,6 +21,7 @@ not live delivery or vulnerability-closure evidence.
 | JFusco/brain | standard; root package/lock and independent web/brain package/lock | Office |
 | JFusco/design-passport | standard; npm root/workspace lock and companion package; retain catalog sync | Maintainer |
 | JFusco/the-office | standard; application package/lock and Actions, after hosted isolated Quality passes | Maintainer |
+| JFusco/context-wiki | standard for pnpm dependencies, lockfile and Actions | Office |
 | JFusco/module-catalog | maintenance for the npm publisher and Actions | Office |
 | JFusco/project-memory | standard for the root package, lockfile and Actions | Office |
 | JFusco/lattice | standard; root and workspace package manifests, shared lockfile and Actions | Maintainer |
@@ -72,7 +73,7 @@ Routine third-party majors stay ungrouped. Maintainers outside the
 Office list keep their current Dependency Dashboard approval and age rules.
 
 For `JFusco/accessibility-standards`, `JFusco/brain`, `JFusco/brain-ui`,
-`JFusco/cms-field-vocabulary`, `JFusco/module-catalog`, `JFusco/project-memory`
+`JFusco/cms-field-vocabulary`, `JFusco/context-wiki`, `JFusco/module-catalog`, `JFusco/project-memory`
 and `JFusco/ui-design-brain`, the final rule requires 14 days of release age
 and a timestamp for every major, including first-party packages. Pin Courier
 can propose each eligible update on its usual schedule without a dashboard
@@ -172,11 +173,19 @@ gh workflow run renovate.yml -R JFusco/renovate-config --ref main -f project_mem
 Brain UI uses the standard consumer preset. Verify installation access to
 `JFusco/brain-ui` and the merged consumer configuration before setting
 `PIN_COURIER_BRAIN_UI_TARGETS` to `["JFusco/brain-ui"]`. Keep this repository
-out of the shared list. The Brain UI selector takes precedence over all
-other manual selectors. Run the isolated scan with
+out of the shared list. Only the Context Wiki selector takes precedence over Brain UI. Run the isolated scan with
 
 ```sh
 gh workflow run renovate.yml -R JFusco/renovate-config --ref main -f brain_ui_only=true
+```
+
+Context Wiki uses the standard consumer preset. Verify installation access and the
+merged consumer configuration before setting `PIN_COURIER_CONTEXT_WIKI_TARGETS`
+to `["JFusco/context-wiki"]`. Keep this target out of the shared list. The isolated
+selector takes precedence over all other manual selections.
+
+```sh
+gh workflow run renovate.yml -R JFusco/renovate-config --ref main -f context_wiki_only=true
 ```
 
 Unlisted targets validate but mint no token and perform no scan. The complete
