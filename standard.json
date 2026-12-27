@@ -164,7 +164,7 @@
       "groupName": null,
       "automerge": false,
       "prBodyNotes": [
-        "Require compatibility review for every release including 0.x patches and minors. Compare the full CSS and changelog since the installed pin and verify the archive against the reviewed release record."
+        "Brain UI adoption from {{currentValue}} to {{newValue}}. Require compatibility review for every release including 0.x patches and minors. Compare the full CSS and changelog since the installed pin and verify the archive against the reviewed release record."
       ]
     },
     {
@@ -208,13 +208,6 @@
       "matchManagers": ["npm"],
       "matchPackageNames": ["@jfusco/brain-ui"],
       "matchUpdateTypes": ["pin", "pinDigest", "digest", "lockFileMaintenance", "rollback", "replacement", "bump"],
-      "enabled": false
-    },
-    {
-      "description": "Hold shared CSS in Brain until its migration and review route are approved.",
-      "matchRepositories": ["JFusco/brain"],
-      "matchManagers": ["npm"],
-      "matchPackageNames": ["@jfusco/brain-ui"],
       "enabled": false
     },
     {

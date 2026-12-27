@@ -9,6 +9,7 @@ const { getConfig } = await engine('config/defaults.js');
 const { filterVersions } = await engine('workers/repository/process/lookup/filter.js');
 const { filterInternalChecks } = await engine('workers/repository/process/lookup/filter-checks.js');
 const { api } = await engine('modules/versioning/npm/index.js');
+const { getPrNotes } = await engine('workers/repository/update/pr/body/notes.js');
 const read = file => JSON.parse(fs.readFileSync(new URL('../' + file, import.meta.url)));
 const consumers = read('tests/fixtures/consumers.json');
 const name = '@jfusco/brain-ui';
@@ -18,9 +19,11 @@ const hoursAgo = hours => new Date(Date.now() - hours * 3600000).toISOString();
 for (const [app, packageFile] of Object.entries(paths)) {
   const repository = 'JFusco/' + app;
   const base = mergeChildConfig(getConfig(), await resolveCandidate(consumers[app]));
-  const holds = base.packageRules.slice(-2);
-  const hold = holds.find(rule => rule.matchRepositories.includes(repository));
-  const simulation = base.packageRules.filter(rule => rule !== hold);
+  const active = app === 'brain';
+  const hold = {
+    matchRepositories: [repository], matchManagers: ['npm'], matchPackageNames: [name], enabled: false,
+  };
+  const rules = active ? base.packageRules : base.packageRules.slice(0, -1);
   const input = {
     ...base, repository, packageFile, manager: 'npm', datasource: 'npm', depType: 'devDependencies',
     depName: name, packageName: name, currentValue: '0.2.0', currentVersion: '0.2.0', versioning: 'npm',
@@ -28,33 +31,33 @@ for (const [app, packageFile] of Object.entries(paths)) {
   const apply = (packageRules, updateType, extra = {}) =>
     applyPackageRules({ ...input, packageRules, updateType, ...extra }, updateType ? 'update-type' : 'package');
   const other = Object.keys(paths).find(key => key !== app);
-  test(app + ' is independently held before lookup and through version selection', async () => {
-    // A repository lock refresh has no named package. It needs a consumer-side integrity check.
+  test(app + ' uses the approved activation state and can be paused independently', async () => {
     const refresh = await apply(base.packageRules, 'lockFileMaintenance', { depName: undefined, packageName: undefined });
     assert.equal(refresh.lockFileMaintenance.enabled, true);
     assert.equal(refresh.enabled, true);
-    assert.deepEqual(hold.matchRepositories, [repository]);
-    assert.deepEqual(hold.matchPackageNames, [name]);
-    for (const type of [undefined, 'patch', 'minor', 'major', 'rollback', 'replacement', 'lockFileMaintenance']) {
-      for (const result of [await apply(base.packageRules, type),
-        await apply(simulation, type, { repository: 'JFusco/' + other, packageFile: paths[other] })]) {
-        assert.equal(result.enabled, false);
-        assert.equal(result.skipReason, 'package-rules');
-      }
+    const paused = [...base.packageRules, hold];
+    for (const type of [undefined, 'patch', 'minor', 'major']) {
+      assert.equal((await apply(base.packageRules, type)).enabled, active);
+      assert.equal((await apply(paused, type)).enabled, false);
+      const alternative = { repository: 'JFusco/' + other, packageFile: paths[other] };
+      assert.equal((await apply(paused, type, alternative)).enabled, other === 'brain');
     }
   });
 
-  test(app + ' simulated opt-in uses standalone exact pins and keeps Office major evidence', async () => {
-    const pre = await apply(simulation);
+  test(app + ' eligible proposals use exact pins and keep Office major evidence', async () => {
+    const pre = await apply(rules);
     assert.equal(pre.rangeStrategy, 'pin');
     assert.equal(pre.internalChecksFilter, 'strict');
     assert.equal(pre.rollbackPrs, false);
     assert.equal(pre.minimumReleaseAgeBehaviour, 'timestamp-required');
     assert.match(pre.prBodyNotes.join(' '), /compatibility review.*0[.]x/);
     for (const [type, version, hours] of [['patch', '0.2.1', 24], ['minor', '0.3.0', 24], ['major', '1.0.0', 336]]) {
-      const config = await apply(simulation, type);
+      const config = await apply(rules, type);
       assert.equal(config.enabled, true);
       assert.equal(config.automerge, false);
+      const notes = getPrNotes({ upgrades: [{ ...config, newValue: version }] });
+      const entry = 'Brain UI adoption from 0.2.0 to ' + version + '.';
+      assert.equal(notes.split(entry).length, 2, notes);
       assert.equal(config.groupName, null);
       assert.deepEqual(config.schedule, []);
       assert.equal(config.dependencyDashboardApproval, false);
@@ -69,12 +72,12 @@ for (const [app, packageFile] of Object.entries(paths)) {
       }
     }
     for (const type of ['pin', 'pinDigest', 'digest', 'rollback', 'replacement', 'lockFileMaintenance']) {
-      assert.equal((await apply(simulation, type)).enabled, false);
+      assert.equal((await apply(rules, type)).enabled, false);
     }
   });
 
-  test(app + ' simulated release excludes placeholders, previews and deprecated candidates', async () => {
-    const pre = await apply(simulation);
+  test(app + ' release selection excludes placeholders, previews and deprecated candidates', async () => {
+    const pre = await apply(rules);
     const versions = ['0.2.0', '0.2.1', '0.3.0', '0.3.1-beta.1', '0.4.0', '1.0.0-rc.1'];
     const releases = versions.map(version => ({ version, isDeprecated: version === '0.4.0' }));
     assert.deepEqual(filterVersions(pre, '0.2.0', '0.4.0', releases, api).map(r => r.version), ['0.2.1', '0.3.0']);
@@ -87,16 +90,16 @@ for (const [app, packageFile] of Object.entries(paths)) {
 
   test(app + ' keeps other manifests out of the pilot and preserves unrelated settings', async () => {
     const lowercase = { repository: repository.toLowerCase() };
-    assert.equal((await apply(base.packageRules, 'minor', lowercase)).enabled, false);
-    const misplaced = await apply(simulation, 'minor', { ...lowercase, packageFile: paths[other] });
+    assert.equal((await apply(base.packageRules, 'minor', lowercase)).enabled, active);
+    const misplaced = await apply(rules, 'minor', { ...lowercase, packageFile: paths[other] });
     assert.equal(misplaced.enabled, false);
-    const eligible = await apply(simulation, 'minor', lowercase);
+    const eligible = await apply(rules, 'minor', lowercase);
     assert.equal(eligible.minimumReleaseAge, '1 day');
     assert.equal(eligible.groupName, null);
     const original = base.packageRules.filter(rule => !rule.matchPackageNames?.includes(name));
     for (const extra of [{ packageFile: paths[other] }, { depType: 'dependencies' }, { datasource: 'git-tags' },
       { currentValue: '^0.2.0' }, { currentValue: 'latest' }, { currentValue: '0.2.0-rc.1' }]) {
-      assert.equal((await apply(simulation, 'minor', extra)).enabled, false);
+      assert.equal((await apply(rules, 'minor', extra)).enabled, false);
     }
     for (const extra of [{repository: 'JFusco/the-office'}, ...['vite', 'ui-design-brain', '@jfusco/brain-ui-kit']
       .map(packageName => ({ packageName, depName: packageName }))]) {
