@@ -95,26 +95,27 @@ capacity and GitHub scheduling still constrain delivery; priority reserves no
 slots. Lockfile refreshes have their own whole-Monday schedule and do not
 establish the age of every transitive resolution.
 
-### Shared CSS rehearsal
+### Shared CSS proposals
 
-Both final rules in the standard preset hold `@jfusco/brain-ui` independently.
-Keep both in place during rehearsal. Only exact npm development pins in
-Brain’s `web/brain/package.json` and Project Memory’s root `package.json`
-can qualify after separate approval. Test a proposed change by removing
-one hold in memory. The other application must remain held.
+Brain’s exact `@jfusco/brain-ui` development pin in `web/brain/package.json`
+is eligible. The final rule still holds Project Memory independently.
+A single adoption record in the PR body names the installed and proposed
+versions. Quality checks that record against the actual manifest change,
+the archive and the release record. The Office verifies the installed
+app and its signed commits and links the issue before merge.
 
 Eligible patch and minor proposals run separately on any scan after a strict
 one-day minimum plus the engine buffer. Majors retain the Office fourteen-day
 minimum and both markers. Require a cumulative CSS and changelog comparison
 and compatibility review on the current head for every version, including
-0.x patches. The note in the PR is a reminder. Before lifting a hold, require
-consumer checks for the approved release record, archive integrity, changed
-lock entries even on repository-wide lock refreshes, and withdrawal status.
-Prove issue linkage, bot authorship, journal handling and Office review first.
+0.x patches. Verify the current release record and archive, including on
+lockfile-only refreshes. For withdrawal or missing evidence, hold open PRs
+in The Office and append a final rule matching only that repository,
+`matchManagers: ["npm"]` and `matchPackageNames: ["@jfusco/brain-ui"]`
+with `enabled: false`. Verify the pause before recovery.
 Keep automerge off. A dependency PR grants no rollout permission.
 
-For a withdrawal, restore the affected hold, block pending merges and require
-an owner decision for an installed version. Deprecation filtering is insufficient
+Require an owner decision for an installed withdrawal. Deprecation filtering is insufficient
 when the installed version is also deprecated. Keep rollback and replacement manual.
 
 Publisher installs keep ranges in `pnpm-workspace.yaml` overrides. Renovate
