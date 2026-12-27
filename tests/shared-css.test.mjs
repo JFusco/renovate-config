@@ -19,11 +19,10 @@ const hoursAgo = hours => new Date(Date.now() - hours * 3600000).toISOString();
 for (const [app, packageFile] of Object.entries(paths)) {
   const repository = 'JFusco/' + app;
   const base = mergeChildConfig(getConfig(), await resolveCandidate(consumers[app]));
-  const active = app === 'brain';
   const hold = {
     matchRepositories: [repository], matchManagers: ['npm'], matchPackageNames: [name], enabled: false,
   };
-  const rules = active ? base.packageRules : base.packageRules.slice(0, -1);
+  const rules = base.packageRules;
   const input = {
     ...base, repository, packageFile, manager: 'npm', datasource: 'npm', depType: 'devDependencies',
     depName: name, packageName: name, currentValue: '0.2.0', currentVersion: '0.2.0', versioning: 'npm',
@@ -31,16 +30,16 @@ for (const [app, packageFile] of Object.entries(paths)) {
   const apply = (packageRules, updateType, extra = {}) =>
     applyPackageRules({ ...input, packageRules, updateType, ...extra }, updateType ? 'update-type' : 'package');
   const other = Object.keys(paths).find(key => key !== app);
-  test(app + ' uses the approved activation state and can be paused independently', async () => {
+  test(app + ' receives proposals and can be paused independently', async () => {
     const refresh = await apply(base.packageRules, 'lockFileMaintenance', { depName: undefined, packageName: undefined });
     assert.equal(refresh.lockFileMaintenance.enabled, true);
     assert.equal(refresh.enabled, true);
     const paused = [...base.packageRules, hold];
     for (const type of [undefined, 'patch', 'minor', 'major']) {
-      assert.equal((await apply(base.packageRules, type)).enabled, active);
+      assert.equal((await apply(base.packageRules, type)).enabled, true);
       assert.equal((await apply(paused, type)).enabled, false);
       const alternative = { repository: 'JFusco/' + other, packageFile: paths[other] };
-      assert.equal((await apply(paused, type, alternative)).enabled, other === 'brain');
+      assert.equal((await apply(paused, type, alternative)).enabled, true);
     }
   });
 
@@ -88,9 +87,9 @@ for (const [app, packageFile] of Object.entries(paths)) {
     assert.equal(result.pendingChecks, false);
   });
 
-  test(app + ' keeps other manifests out of the pilot and preserves unrelated settings', async () => {
+  test(app + ' keeps other manifests ineligible and preserves unrelated settings', async () => {
     const lowercase = { repository: repository.toLowerCase() };
-    assert.equal((await apply(base.packageRules, 'minor', lowercase)).enabled, active);
+    assert.equal((await apply(base.packageRules, 'minor', lowercase)).enabled, true);
     const misplaced = await apply(rules, 'minor', { ...lowercase, packageFile: paths[other] });
     assert.equal(misplaced.enabled, false);
     const eligible = await apply(rules, 'minor', lowercase);

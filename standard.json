@@ -209,13 +209,6 @@
       "matchPackageNames": ["@jfusco/brain-ui"],
       "matchUpdateTypes": ["pin", "pinDigest", "digest", "lockFileMaintenance", "rollback", "replacement", "bump"],
       "enabled": false
-    },
-    {
-      "description": "Hold shared CSS in Project Memory until its independent offline pilot is approved.",
-      "matchRepositories": ["JFusco/project-memory"],
-      "matchManagers": ["npm"],
-      "matchPackageNames": ["@jfusco/brain-ui"],
-      "enabled": false
     }
   ]
 }

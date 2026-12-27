@@ -97,8 +97,9 @@ establish the age of every transitive resolution.
 
 ### Shared CSS proposals
 
-Brain’s exact `@jfusco/brain-ui` development pin in `web/brain/package.json`
-is eligible. The final rule still holds Project Memory independently.
+The exact `@jfusco/brain-ui` development pins in Brain’s
+`web/brain/package.json` and Project Memory’s root `package.json`
+are eligible for standalone proposals on the existing six-hour scan.
 A single adoption record in the PR body names the installed and proposed
 versions. Quality checks that record against the actual manifest change,
 the archive and the release record. The Office verifies the installed
