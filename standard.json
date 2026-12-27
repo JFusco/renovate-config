@@ -150,8 +150,8 @@
       "matchPackageNames": ["@jfusco/brain-ui"],
       "matchDepTypes": ["devDependencies"],
       "matchJsonata": [
-        "repository = 'JFusco/brain' and packageFile = 'web/brain/package.json'",
-        "repository = 'JFusco/project-memory' and packageFile = 'package.json'"
+        "$lowercase(repository) = 'jfusco/brain' and packageFile = 'web/brain/package.json'",
+        "$lowercase(repository) = 'jfusco/project-memory' and packageFile = 'package.json'"
       ],
       "rangeStrategy": "pin",
       "allowedVersions": "/^([1-9][0-9]*[.][0-9]+[.][0-9]+|0[.][1-9][0-9]*[.][0-9]+|0[.]0[.][1-9][0-9]*)$/",
@@ -197,8 +197,8 @@
       "matchPackageNames": ["@jfusco/brain-ui"],
       "matchJsonata": [
         "$not(datasource = 'npm' and depType = 'devDependencies' and $exists($match(currentValue, /^[0-9]+[.][0-9]+[.][0-9]+$/)))",
-        "repository = 'JFusco/brain' and $not(packageFile = 'web/brain/package.json')",
-        "repository = 'JFusco/project-memory' and $not(packageFile = 'package.json')"
+        "$lowercase(repository) = 'jfusco/brain' and $not(packageFile = 'web/brain/package.json')",
+        "$lowercase(repository) = 'jfusco/project-memory' and $not(packageFile = 'package.json')"
       ],
       "enabled": false
     },

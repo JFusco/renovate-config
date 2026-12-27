@@ -86,6 +86,13 @@ for (const [app, packageFile] of Object.entries(paths)) {
   });
 
   test(app + ' keeps other manifests out of the pilot and preserves unrelated settings', async () => {
+    const lowercase = { repository: repository.toLowerCase() };
+    assert.equal((await apply(base.packageRules, 'minor', lowercase)).enabled, false);
+    const misplaced = await apply(simulation, 'minor', { ...lowercase, packageFile: paths[other] });
+    assert.equal(misplaced.enabled, false);
+    const eligible = await apply(simulation, 'minor', lowercase);
+    assert.equal(eligible.minimumReleaseAge, '1 day');
+    assert.equal(eligible.groupName, null);
     const original = base.packageRules.filter(rule => !rule.matchPackageNames?.includes(name));
     for (const extra of [{ packageFile: paths[other] }, { depType: 'dependencies' }, { datasource: 'git-tags' },
       { currentValue: '^0.2.0' }, { currentValue: 'latest' }, { currentValue: '0.2.0-rc.1' }]) {
